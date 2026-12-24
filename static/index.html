@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HabitQuest PRO // OS</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">HQ</div>
+        <div class="brand-text">
+          <span class="brand-name">HabitQuest</span>
+          <span class="brand-sub">PRO // OS</span>
+        </div>
+      </div>
+
+      <div class="topbar-date">
+        <span class="date-label">TODAY</span>
+        <span class="date-value" id="todayDateLabel">Monday, Dec 21</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="syncStatusPill" title="IndexedDB + SQLite Local-First Storage">
+          <span class="status-ring"></span>
+          <span id="syncStatusText">SAVED LOCALLY</span>
+        </div>
+
+        <button class="icon-btn" id="notifyBtn" title="Daily Reminders & Notifications" aria-label="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notify-dot hidden" id="notifyDot"></span>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode" aria-label="Toggle Theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="openBackupTopBtn" title="Backup, Export & Import (JSON/CSV)" aria-label="Backup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn user-btn" id="userMenuBtn" title="Account & Security" aria-label="Account">
+          <span id="userInitials">?</span>
+        </button>
+
+        <button class="btn btn-primary" id="newRoutineTopBtn">
+          <span class="btn-plus">+</span> New routine
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH GATE OVERLAY (Shown when not logged in) -->
+  <main class="auth-gate hidden" id="authGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">HQ</div>
+        <div>
+          <div class="eyebrow">ROUTINE INTELLIGENCE / 01</div>
+          <h1 class="auth-title" id="authTitle">Sign in to HabitQuest</h1>
+        </div>
+      </div>
+      <p class="auth-subtitle" id="authSubtitle">
+        Encrypted session authentication with row-level SQLite isolation and IndexedDB offline mirror.
+      </p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" type="button">Log in</button>
+        <button class="auth-tab" id="tabSignup" type="button">Sign up</button>
+      </div>
+
+      <form id="authForm" class="stack-form">
+        <div class="field hidden" id="nameFieldGroup">
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="e.g. Alex Rivera" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" autocomplete="current-password" />
+        </div>
+        <div class="form-error hidden" id="authError"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="authSubmitBtn">Log in</button>
+      </form>
+
+      <div class="auth-footer-meta">
+        PBKDF2-SHA256 AUTH · ROW-LEVEL POLICIES · INDEXEDDB SYNC
+      </div>
+    </div>
+  </main>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container hidden" id="workspaceMain">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="eyebrow">ROUTINE INTELLIGENCE / 01</div>
+        <h1 class="hero-title">Your operating rhythm</h1>
+        <p class="hero-subtitle">A clear view of the actions that compound. Keep the signal visible, keep the system quiet.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-secondary" id="heroBackupBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Backup
+        </button>
+        <button class="btn btn-primary" id="heroAddBtn">
+          <span class="btn-plus">+</span> Add routine
+        </button>
+      </div>
+    </section>
+
+    <!-- EMPTY STATE (Shown when user has 0 routines) -->
+    <section class="empty-state hidden" id="emptyState">
+      <div class="empty-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="5"></circle>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+        </svg>
+      </div>
+      <h2>Build your operating rhythm</h2>
+      <p>HabitQuest is intentionally blank. Start with one high-leverage routine, or load a small set of considered templates to explore the system.</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" id="emptyStartBtn">
+          <span class="btn-plus">+</span> Start from scratch
+        </button>
+        <button class="btn btn-secondary" id="loadSamplesBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          Load sample routines
+        </button>
+      </div>
+      <div class="empty-meta">
+        AUTHENTICATED WORKSPACE &nbsp;·&nbsp; LOCAL SQLITE + INDEXEDDB &nbsp;·&nbsp; EXPORT ANYTIME
+      </div>
+    </section>
+
+    <!-- DASHBOARD BENTO GRID -->
+    <section class="dashboard-grid hidden" id="dashboardGrid">
+      <!-- CARD 1: TODAY'S CHECK-IN -->
+      <article class="card card-checkin">
+        <div class="card-header">
+          <div>
+            <div class="card-title-row">
+              <h2>Today's check-in</h2>
+              <span class="count-badge" id="todayCountBadge">0/0</span>
+            </div>
+            <p class="card-subtitle">Mark the actions that happened. No guilt, just signal.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="cardAddBtn">+ Add</button>
+        </div>
+
+        <div class="category-bar" id="categoryBar">
+          <button class="cat-pill active" data-category="ALL">ALL</button>
+          <button class="cat-pill" data-category="HEALTH">HEALTH</button>
+          <button class="cat-pill" data-category="FOCUS">FOCUS</button>
+          <button class="cat-pill" data-category="MINDSET">MINDSET</button>
+          <button class="cat-pill" data-category="PERSONAL">PERSONAL</button>
+        </div>
+
+        <div class="routine-list" id="routineList"></div>
+      </article>
+
+      <!-- CARD 2: CONSISTENCY MATRIX -->
+      <article class="card card-matrix">
+        <div class="card-header">
+          <div>
+            <div class="card-title-row">
+              <h2>Consistency matrix <span class="arrow-accent">↗</span></h2>
+            </div>
+            <p class="card-subtitle">Completion density across the last 30 days.</p>
+          </div>
+          <span class="mono-tag">30D</span>
+        </div>
+
+        <div class="matrix-meta-row">
+          <span class="mono-label">30 DAY SIGNAL &nbsp;&nbsp; TODAY</span>
+          <div class="matrix-legend" title="Completion density scale (0% to 100%)">
+            <span class="legend-sq lv-0"></span>
+            <span class="legend-sq lv-1"></span>
+            <span class="legend-sq lv-2"></span>
+            <span class="legend-sq lv-3"></span>
+            <span class="legend-sq lv-4"></span>
+          </div>
+        </div>
+
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+
+        <div class="analytics-strip">
+          <div class="stat-mini">
+            <span class="stat-label">7D RATE</span>
+            <span class="stat-val" id="statRate7d">0%</span>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-label">30D RATE</span>
+            <span class="stat-val" id="statRate30d">0%</span>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-label">BEST DAILY</span>
+            <span class="stat-val" id="statBestDaily">0d</span>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-label">BEST WEEKLY</span>
+            <span class="stat-val" id="statBestWeekly">0w</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 3: WEEKLY VELOCITY (7D / 30D PROGRESS) -->
+      <article class="card card-velocity">
+        <div class="card-header">
+          <div>
+            <h2 id="velocityTitle">Weekly velocity</h2>
+            <p class="card-subtitle" id="velocitySubtitle">Completed actions, day by day.</p>
+          </div>
+          <div class="range-switch">
+            <button class="range-btn active" data-range="7">LAST 7 DAYS</button>
+            <button class="range-btn" data-range="30">30D</button>
+          </div>
+        </div>
+
+        <div class="velocity-chart" id="velocityChart"></div>
+      </article>
+
+      <!-- CARD 4: ACTIVITY AUDIT -->
+      <article class="card card-audit">
+        <div class="card-header">
+          <div>
+            <h2>Activity audit</h2>
+            <p class="card-subtitle">Recent verified check-ins.</p>
+          </div>
+          <span class="verified-icon" title="Verified check-ins">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8.5 12.5l2.2 2.2 4.8-5.2"></path>
+            </svg>
+          </span>
+        </div>
+
+        <div class="audit-list" id="auditList"></div>
+      </article>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-left">HABITQUEST / LOCAL-FIRST</div>
+      <div class="footer-right">
+        <span class="online-dot"></span>
+        <span>All data stays in your workspace</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- MODAL: CREATE / EDIT ROUTINE -->
+  <div class="modal-backdrop hidden" id="routineModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="routineModalTitle">New routine</h3>
+        <button class="modal-close" data-close="routineModal">&times;</button>
+      </div>
+      <form id="routineForm" class="stack-form">
+        <input type="hidden" id="routineIdInput" />
+        <div class="field">
+          <label for="routineTitleInput">Routine Name</label>
+          <input type="text" id="routineTitleInput" required maxlength="120" placeholder="e.g. Deep Work Block (90m)" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="routineCategoryInput">Category</label>
+            <select id="routineCategoryInput">
+              <option value="Health">Health</option>
+              <option value="Focus" selected>Focus</option>
+              <option value="Mindset">Mindset</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="routineTargetInput">Weekly Target (days/week)</label>
+            <select id="routineTargetInput">
+              <option value="1">1D / WEEK</option>
+              <option value="2">2D / WEEK</option>
+              <option value="3">3D / WEEK</option>
+              <option value="4">4D / WEEK</option>
+              <option value="5" selected>5D / WEEK</option>
+              <option value="6">6D / WEEK</option>
+              <option value="7">7D / WEEK</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="routineReminderInput">Daily Reminder Time (optional)</label>
+          <input type="time" id="routineReminderInput" />
+        </div>
+        <div class="field">
+          <label for="routineNotesInput">Notes (optional)</label>
+          <textarea id="routineNotesInput" rows="2" maxlength="300" placeholder="Keep the cue simple and repeatable."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="routineModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveRoutineBtn">Save routine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP (EXPORT / IMPORT JSON & CSV + INDEXEDDB INFO) -->
+  <div class="modal-backdrop hidden" id="backupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Backup &amp; Local Storage</h3>
+        <button class="modal-close" data-close="backupModal">&times;</button>
+      </div>
+      <div class="stack-form">
+        <div class="info-box">
+          <div class="info-row"><span>SQLite Server Database</span><strong class="accent-text">Active</strong></div>
+          <div class="info-row"><span>IndexedDB Browser Mirror</span><strong class="accent-text" id="idbStatusLabel">Synced</strong></div>
+          <div class="info-row"><span>Cached Routines in Browser</span><strong id="idbCountLabel">0</strong></div>
+        </div>
+
+        <div class="section-label">EXPORT WORKSPACE</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-full" id="exportJsonBtn">Export JSON</button>
+          <button class="btn btn-secondary btn-full" id="exportCsvBtn">Export CSV</button>
+        </div>
+
+        <div class="section-label">IMPORT BACKUP (JSON OR CSV)</div>
+        <div class="field">
+          <input type="file" id="importFileInput" accept=".json,.csv" />
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="replaceExistingCheckbox" />
+          <span>Replace existing routines instead of merging</span>
+        </label>
+        <button class="btn btn-primary btn-full" id="importBackupBtn">Import Backup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOTIFICATIONS -->
+  <div class="modal-backdrop hidden" id="notifyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Daily Reminders</h3>
+        <button class="modal-close" data-close="notifyModal">&times;</button>
+      </div>
+      <div class="stack-form">
+        <p class="card-subtitle">Receive browser notifications when an unchecked routine reaches its reminder time.</p>
+        <div class="info-box">
+          <div class="info-row"><span>Browser Permission</span><strong id="notifPermLabel">default</strong></div>
+        </div>
+        <div class="info-box">
+          <div class="info-row"><span>Gmail SMTP Status</span><strong id="smtpStatusLabel">Checking...</strong></div>
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="notifEnabledToggle" />
+          <span>Enable browser notification reminders</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="emailNotifEnabledToggle" />
+          <span>Enable Gmail email reminders (SMTP)</span>
+        </label>
+        <div class="field">
+          <label for="defaultReminderInput">Default Daily Reminder Time</label>
+          <input type="time" id="defaultReminderInput" value="20:00" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-full" id="requestPermBtn">Request Permission</button>
+          <button class="btn btn-secondary btn-full" id="testNotifBtn">Test Browser Alert</button>
+        </div>
+        <button class="btn btn-secondary btn-full" id="testEmailBtn">Send Test Gmail</button>
+        <button class="btn btn-primary btn-full" id="saveNotifBtn">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER ACCOUNT -->
+  <div class="modal-backdrop hidden" id="accountModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Workspace Account</h3>
+        <button class="modal-close" data-close="accountModal">&times;</button>
+      </div>
+      <div class="stack-form">
+        <div class="info-box">
+          <div class="info-row"><span>Name</span><strong id="acctName">—</strong></div>
+          <div class="info-row"><span>Email</span><strong id="acctEmail">—</strong></div>
+          <div class="info-row"><span>Access Policy</span><strong class="accent-text">Row-Level User Isolation</strong></div>
+        </div>
+        <button class="btn btn-danger btn-full" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast">
+    <span class="toast-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M8.5 12.5l2.2 2.2 4.8-5.2"></path>
+      </svg>
+    </span>
+    <span id="toastMessage">Check-in logged</span>
+  </div>
+
+  <script src="/static/js/idb.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/notifications.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
